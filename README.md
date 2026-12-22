@@ -16,8 +16,8 @@ WirePlumber versions):
 |---|---|
 | `./tools/verify.sh --capture` | All checks pass (`zoom` not installed) |
 | Webcam | Works in Chrome 159, picture upright |
-| Speakers, microphones | Detected, amp firmware and calibration loaded; not yet confirmed by listening |
-| **Suspend/resume** | **Untested.** [Other XPS 14 owners report trouble](https://github.com/omacom/omarchy/issues/15693) with the camera's USB bridge (`usbio`) |
+| Speakers, microphones | Work, confirmed by listening |
+| **Suspend/resume** | Speakers and webcam work after two short suspends (under 30 s); long suspends untested. [Other XPS 14 owners report trouble](https://github.com/omacom/omarchy/issues/15693) with the camera's USB bridge (`usbio`) |
 | Firefox, `zoom` component | Untested |
 
 | Symptom on a fresh install | Cause | Fix in this repo |
