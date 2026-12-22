@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Add the Dell XPS 16 DA16260 to ipu-bridge's upside-down sensor DMI table.
+"""Add a Dell XPS (16 DA16260 / 14 DA14260) to ipu-bridge's upside-down sensor DMI table.
 
-The OV08X40 (ACPI HID OVTI08F4) in this laptop is mounted rotated 180 degrees,
+The OV08X40 (ACPI HID OVTI08F4) in these laptops is mounted rotated 180 degrees,
 but the firmware's SSDB reports 0, so libcamera shows the image upside down.
-ipu-bridge has a DMI quirk table for exactly this; this model is not in it.
+ipu-bridge has a DMI quirk table for exactly this; these models are not in it.
 
 Usage: patch_ipu_bridge.py <ipu-bridge.c> <product-name>
 Exit codes: 0 patched, 3 already present upstream (nothing to do), 1 error.

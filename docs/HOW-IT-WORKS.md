@@ -76,10 +76,10 @@ upside down. The kernel has `upside_down_sensor_dmi_ids[]` in
 `drivers/media/pci/intel/ipu-bridge.c` for exactly this. It covers the XPS 13
 9340/9350, XPS 14 9440, XPS 16 9640, DA14250, DA16250 and the Panther Lake
 "Dell Pro 14 Premium PA14260" (`OVTI08F4`). It does **not** include the XPS 16
-DA16260, as of mainline in November 2026.
+DA16260, as of mainline in November 2026, or the XPS 14 DA14260, as of 7.2.15.
 
-**Fix here:** the same kind of entry, `DMI_PRODUCT_NAME "XPS 16 DA16260"` →
-`OVTI08F4`, in a DKMS-built `ipu-bridge`. See `lib/patch_ipu_bridge.py`.
+**Fix here:** the same kind of entry, `DMI_PRODUCT_NAME "XPS 16 DA16260"`
+(or `"XPS 14 DA14260"`, whichever you have) → `OVTI08F4`, in a DKMS-built `ipu-bridge`. See `lib/patch_ipu_bridge.py`.
 
 ## 3. Crashes, black/green video, cut-off picture
 
