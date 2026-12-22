@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # popos2604-xps16-audio-camera — make speakers, microphones and the webcam work
-# on a Dell XPS 16 DA16260 (Intel Panther Lake) running Pop!_OS 26.04 COSMIC.
+# on a Dell XPS 16 DA16260 or XPS 14 DA14260 (Intel Panther Lake) running Pop!_OS 26.04 COSMIC.
 #
 # Run as your normal user; sudo is used only where needed. See README.md.
 #
@@ -9,12 +9,12 @@
 #                                    audio | rotation | sensor-mode | desktop | zoom
 #   ./install.sh --build-only        download + patch + compile the kernel
 #                                    modules in ./build, change nothing
-#   ./install.sh --force             allow a machine that isn't a DA16260
+#   ./install.sh --force             allow a machine that isn't a DA16260/DA14260
 set -Eeuo pipefail
 
 REPO_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 TAG=popos2604-xps16-audio-camera
-PRODUCT_EXPECTED="XPS 16 DA16260"
+PRODUCTS_SUPPORTED=("XPS 16 DA16260" "XPS 14 DA14260")
 KREL=$(uname -r)
 WORK="$REPO_DIR/build/$KREL"
 KSRC_BASE="https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/plain"
@@ -45,11 +45,13 @@ want() { local c; for c in "${COMPONENTS[@]}"; do [[ "$c" == "$1" ]] && return 0
 
 # ---------------------------------------------------------------- preflight
 PRODUCT=$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo unknown)
-if [[ "$PRODUCT" != "$PRODUCT_EXPECTED" ]]; then
+supported=0
+for p in "${PRODUCTS_SUPPORTED[@]}"; do [[ "$PRODUCT" == "$p" ]] && supported=1; done
+if [[ $supported -eq 0 ]]; then
   if [[ $FORCE -eq 1 ]]; then
-    warn "this is a '$PRODUCT', not a '$PRODUCT_EXPECTED'; continuing because of --force"
+    warn "this is a '$PRODUCT', not one of: ${PRODUCTS_SUPPORTED[*]}; continuing because of --force"
   else
-    die "this is a '$PRODUCT', not a '$PRODUCT_EXPECTED'. Use --force if you know the same fixes apply (see README)."
+    die "this is a '$PRODUCT', not one of: ${PRODUCTS_SUPPORTED[*]}. Use --force if you know the same fixes apply (see README)."
   fi
 fi
 . /etc/os-release
@@ -174,7 +176,7 @@ fi
 # ---------------------------------------------------------------- rotation
 if want rotation; then
   if build_module xps16-ipu-bridge ipu-bridge drivers/media/pci/intel/ipu-bridge.c \
-       patch_ipu_bridge.py "$PRODUCT_EXPECTED"; then CHANGED_INITRAMFS=1; fi
+       patch_ipu_bridge.py "$PRODUCT"; then CHANGED_INITRAMFS=1; fi
 fi
 
 # ---------------------------------------------------------------- sensor mode

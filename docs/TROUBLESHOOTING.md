@@ -88,6 +88,13 @@ journalctl --user -b | grep -iE 'libcamera|No valid pipeline'
   If not, run `./install.sh --only desktop` and restart Firefox.
 - Pick **"Built-in Front Camera"**.
 
+## Chrome doesn't list the camera
+
+- Open `chrome://flags/#enable-webrtc-pipewire-camera`, set it to
+  **Enabled** and relaunch Chrome. It is off by default, and without it
+  Chrome only looks for V4L2 webcams.
+- Pick **"Built-in Front Camera"**.
+
 ## Zoom app has no camera
 
 - In Zoom → Settings → Video, pick **"Zoom Camera"**.
