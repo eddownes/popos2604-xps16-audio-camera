@@ -18,6 +18,8 @@ PRODUCTS_SUPPORTED=("XPS 16 DA16260" "XPS 14 DA14260")
 KREL=$(uname -r)
 WORK="$REPO_DIR/build/$KREL"
 KSRC_BASE="https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/plain"
+# Mirror kernel.org recommends when it limits cgit pages for a network (HTTP 403).
+KSRC_MIRROR="https://kernel.googlesource.com/pub/scm/linux/kernel/git/stable/linux.git/+/refs/tags"
 
 log()  { printf '\033[1;32m[%s]\033[0m %s\n' "$TAG" "$*"; }
 warn() { printf '\033[1;33m[%s] warning:\033[0m %s\n' "$TAG" "$*" >&2; }
@@ -70,8 +72,12 @@ fi
 
 # ---------------------------------------------------------------- helpers
 fetch_kernel_file() {   # $1 = path in kernel tree, $2 = destination
-  curl -sfL --retry 3 "$KSRC_BASE/$1?h=$KTAG" -o "$2" ||
-    die "could not download $1 for $KTAG from kernel.org"
+  if ! curl -sfL --retry 3 "$KSRC_BASE/$1?h=$KTAG" -o "$2"; then
+    warn "git.kernel.org refused or failed; using the kernel.googlesource.com mirror"
+    # The mirror serves raw files base64-encoded.
+    curl -sfL --retry 3 "$KSRC_MIRROR/$KTAG/$1?format=TEXT" | base64 -d > "$2" ||
+      die "could not download $1 for $KTAG from kernel.org or its mirror"
+  fi
   grep -q 'MODULE_LICENSE' "$2" || die "downloaded $1 doesn't look like kernel source"
 }
 
