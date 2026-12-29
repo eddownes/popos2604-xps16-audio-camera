@@ -3,7 +3,7 @@
 #
 #   ./uninstall.sh                  remove everything
 #   ./uninstall.sh --only rotation  remove one component (repeatable):
-#                                   audio | rotation | sensor-mode | desktop | zoom
+#                                   audio | rotation | sensor-mode | desktop | colour | zoom
 #
 # Use --only once your kernel ships the upstream fix for that component
 # (see README.md, "When can I remove this?").
@@ -19,7 +19,7 @@ while [[ $# -gt 0 ]]; do
     *) echo "unknown option: $1" >&2; exit 1 ;;
   esac
 done
-[[ ${#COMPONENTS[@]} -eq 0 ]] && COMPONENTS=(audio rotation sensor-mode desktop zoom)
+[[ ${#COMPONENTS[@]} -eq 0 ]] && COMPONENTS=(audio rotation sensor-mode desktop colour zoom)
 want() { local c; for c in "${COMPONENTS[@]}"; do [[ "$c" == "$1" ]] && return 0; done; return 1; }
 [[ $EUID -eq 0 ]] && { echo "run as your normal user" >&2; exit 1; }
 
@@ -57,6 +57,14 @@ if want desktop; then
   systemctl --user restart wireplumber 2>/dev/null || true
   # user.js only sets prefs at startup; prefs.js keeps the last values.
   log "Firefox: reset media.webrtc.camera.allow-pipewire in about:config if you want it off again"
+fi
+
+if want colour; then
+  log "removing the webcam colour profile"
+  rm -f "$HOME/.config/libcamera/ipa/simple/ov08x40.yaml" \
+        "$HOME/.config/systemd/user/pipewire.service.d/50-webcam-tuning.conf" \
+        "$HOME/.config/systemd/user/wireplumber.service.d/50-webcam-tuning.conf"
+  systemctl --user daemon-reload
 fi
 
 if want zoom; then

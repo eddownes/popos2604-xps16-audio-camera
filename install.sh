@@ -6,7 +6,7 @@
 #
 #   ./install.sh                     install everything, then reboot
 #   ./install.sh --only audio        just one component (repeatable):
-#                                    audio | rotation | sensor-mode | desktop | zoom
+#                                    audio | rotation | sensor-mode | desktop | colour | zoom
 #   ./install.sh --build-only        download + patch + compile the kernel
 #                                    modules in ./build, change nothing
 #   ./install.sh --force             allow a machine that isn't a DA16260/DA14260
@@ -37,9 +37,9 @@ while [[ $# -gt 0 ]]; do
     *) die "unknown option: $1 (see --help)" ;;
   esac
 done
-[[ ${#COMPONENTS[@]} -eq 0 ]] && COMPONENTS=(audio rotation sensor-mode desktop zoom)
+[[ ${#COMPONENTS[@]} -eq 0 ]] && COMPONENTS=(audio rotation sensor-mode desktop colour zoom)
 for c in "${COMPONENTS[@]}"; do
-  case "$c" in audio|rotation|sensor-mode|desktop|zoom) ;; *) die "unknown component: $c" ;; esac
+  case "$c" in audio|rotation|sensor-mode|desktop|colour|zoom) ;; *) die "unknown component: $c" ;; esac
 done
 want() { local c; for c in "${COMPONENTS[@]}"; do [[ "$c" == "$1" ]] && return 0; done; return 1; }
 
@@ -231,6 +231,22 @@ if want desktop; then
   done
   [[ $found -eq 1 ]] || warn "no Firefox profile yet. Start Firefox once, close it, then run: ./install.sh --only desktop"
   pgrep -x firefox >/dev/null && warn "Firefox is running; restart it for the camera setting to apply"
+fi
+
+# ---------------------------------------------------------------- colour
+if want colour; then
+  log "[colour] installing the webcam colour profile"
+  tuning="$HOME/.config/libcamera/ipa/simple/ov08x40.yaml"
+  if [[ -f "$tuning" ]] && ! cmp -s "$REPO_DIR/files/colour/ov08x40.yaml" "$tuning"; then
+    cp --backup=numbered "$tuning" "$tuning.bak"
+    warn "replacing a different $tuning (old one saved beside it as .bak)"
+  fi
+  install -D -m 0644 "$REPO_DIR/files/colour/ov08x40.yaml" "$tuning"
+  for unit in pipewire wireplumber; do
+    install -D -m 0644 "$REPO_DIR/files/colour/50-webcam-tuning.conf" \
+      "$HOME/.config/systemd/user/$unit.service.d/50-webcam-tuning.conf"
+  done
+  systemctl --user daemon-reload
 fi
 
 # ---------------------------------------------------------------- zoom

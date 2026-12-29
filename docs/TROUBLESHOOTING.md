@@ -115,12 +115,24 @@ Video-call sites (Meet, Zoom, Teams) use 16:9 and show the full view.
 
 ## Image looks soft or washed out near windows, or grainy when moving
 
-That's the libcamera software ISP with no tuning file for this sensor
-(`ov08x40.yaml` not found, using `uncalibrated.yaml`) and no noise
-reduction. In a dim or backlit room the auto-exposure runs at maximum gain,
+That's the libcamera software ISP, which has no noise reduction. In a dim or backlit room the auto-exposure runs at maximum gain,
 so the picture gets grainy, most visibly when you move. More light on your
 face (not a window behind you) helps most. It's not something this repo
 fixes.
+
+## Webcam colours look greenish and grey
+
+libcamera has no colour profile for this sensor and falls back to
+`uncalibrated.yaml`. Run `./install.sh --only colour` and reboot.
+
+The profile was tuned by eye in one room. To adjust it, edit the `ccm`
+matrix in `~/.config/libcamera/ipa/simple/ov08x40.yaml` (rows are red,
+green and blue output; scale a whole row to change that colour), then run
+this while no app is using sound or the camera, and restart the app:
+
+```bash
+systemctl --user restart pipewire wireplumber pipewire-pulse
+```
 
 ## After a kernel update
 

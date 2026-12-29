@@ -26,6 +26,7 @@ WirePlumber versions):
 | Webcam image upside down | Sensor is mounted rotated 180° but firmware says 0°; these models are missing from the kernel's quirk table | `rotation`: patched `ipu-bridge` (DKMS) |
 | Webcam black/green, cut off, or PipeWire crashes (sound drops too) | Sensor's 1928x1088 binned mode is rejected by the IPU7 firmware; the bad frames crash libcamera | `sensor-mode`: patched `ov08x40` (DKMS) |
 | Firefox can't see the camera; ~40 "ipu7" cameras in app pickers | Firefox's PipeWire camera is off by default; raw IPU7 nodes are exposed | `desktop`: Firefox pref + WirePlumber rule |
+| Webcam colours greenish and grey | libcamera has no colour profile for this sensor | `colour`: hand-tuned profile |
 | Zoom (Flatpak) has no camera | Zoom only uses V4L2 devices; the camera only works through libcamera/PipeWire | `zoom`: on-demand "Zoom Camera" v4l2loopback relay |
 
 The details are in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
@@ -101,6 +102,10 @@ change and for uninstalling.
 - **desktop** — adds `~/.config/wireplumber/wireplumber.conf.d/50-xps16-camera.conf`
   (hides raw `ipu7` nodes) and appends a marked block to each Firefox
   profile's `user.js` (PipeWire camera on, 1920x1080 default);
+- **colour** — adds `~/.config/libcamera/ipa/simple/ov08x40.yaml` and a
+  `50-webcam-tuning.conf` drop-in for the `pipewire` and `wireplumber` user
+  services that points libcamera at it. Tuned by eye on one XPS 16 in one
+  room, so colours may be a little off in other light;
 - **zoom** — installs `v4l2loopback-dkms` and `gstreamer1.0-pipewire`, creates
   `/dev/video42` "Zoom Camera" (`/etc/modprobe.d/xps16-zoom-camera.conf`,
   `/etc/modules-load.d/xps16-zoom-camera.conf`), and enables the user service
@@ -118,7 +123,7 @@ is used.
 ```text
 ./install.sh                     everything
 ./install.sh --only audio        one component; repeat --only for more:
-                                 audio | rotation | sensor-mode | desktop | zoom
+                                 audio | rotation | sensor-mode | desktop | colour | zoom
 ./install.sh --build-only        download, patch and compile into ./build only;
                                  changes nothing on the system
 ./install.sh --force             run on a model other than DA16260/DA14260 (see below)
@@ -153,6 +158,7 @@ major kernel updates:
 | rotation | your model (`"XPS 16 DA16260"` or `"XPS 14 DA14260"`) in `ipu-bridge.c`'s `upside_down_sensor_dmi_ids` | `./install.sh --build-only` prints "upstream already has this fix" | `./uninstall.sh --only rotation` |
 | sensor-mode | ov08x40 2-lane 1928x1088 mode removed (linux-media, Sept 2026) | same as above | `./uninstall.sh --only sensor-mode` |
 | desktop | not a bug; keep it | — | `./uninstall.sh --only desktop` |
+| colour | libcamera shipping its own `ov08x40.yaml` | `ls /usr/share/libcamera/ipa/simple/` | `./uninstall.sh --only colour` |
 | zoom | Zoom supporting PipeWire cameras (or not using the Zoom app) | — | `./uninstall.sh --only zoom` |
 
 Always reboot after uninstalling and run `./tools/verify.sh`.

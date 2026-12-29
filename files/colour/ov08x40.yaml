@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: CC0-1.0
+# libcamera software-ISP profile for the ov08x40 webcam. Tuned by eye in one room,
+# not a calibration: mild saturation boost, with a yellow-green cast corrected.
+%YAML 1.1
+---
+version: 1
+algorithms:
+  - BlackLevel:
+      blackLevel: 4096
+  - Awb:
+  - Ccm:
+      ccms:
+        - ct: 6500
+          ccm: [ 1.1752, -0.1467, -0.0285,
+                 -0.0703, 1.0371, -0.0268,
+                 -0.0822, -0.1614, 1.3437 ]
+  - Adjust:
+  - Agc:
+...
