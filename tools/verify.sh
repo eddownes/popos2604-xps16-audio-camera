@@ -58,6 +58,18 @@ else
   ok "no libcamera crashes this boot"
 fi
 
+if [[ -f "$HOME/.config/systemd/user/pipewire.service.d/50-webcam-tuning.conf" ]]; then
+  # The newest line says which profile the running PipeWire loaded.
+  tuned=$(journalctl --user -b -u pipewire --no-pager -o cat 2>/dev/null | grep 'IPAProxy.*ov08x40.yaml' | tail -1)
+  if grep -q "Using tuning file $HOME/.config/libcamera/" <<<"$tuned"; then
+    ok "PipeWire uses the webcam colour profile"
+  else
+    bad "PipeWire has not loaded the webcam colour profile (reboot after installing it)"
+  fi
+else
+  inf "colour component not installed"
+fi
+
 echo "Camera — Zoom (V4L2-only apps)"
 if [[ -e /dev/video42 ]] && [[ "$(cat /sys/class/video4linux/video42/name 2>/dev/null)" == "Zoom Camera" ]]; then
   ok "virtual camera /dev/video42 \"Zoom Camera\" present"
